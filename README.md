@@ -38,7 +38,7 @@ Enter coordinates as:
   latitude, longitude
 
 Example:
-  62.904684583447, 8.208578824997
+  60.38393445636837, 5.358989514622318
 
 Press Enter on an empty line when finished.
 
