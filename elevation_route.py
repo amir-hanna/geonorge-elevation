@@ -10,7 +10,8 @@ Features:
     - Calculates segment grade.
     - Calculates cumulative grade from the first point to each point.
     - Calculates final route grade from first point to last point.
-    - Assigns a fitness category based on grade.
+    - Rates each segment by absolute grade.
+    - Rates the full route by distance-weighted mean absolute grade.
 
 Coordinate input format:
     latitude, longitude
@@ -933,6 +934,15 @@ def display_results(
         final_segment.cumulative_horizontal_distance,
     )
 
+    # Absolute changes count both climbing and descending toward fitness.
+    total_absolute_elevation_change = math.fsum(
+        abs(segment.elevation_change) for segment in segments
+    )
+    fitness_grade_percent = calculate_grade_percent(
+        total_absolute_elevation_change,
+        final_segment.cumulative_horizontal_distance,
+    )
+
     print()
     print("=" * 80)
     print("FINAL ROUTE SUMMARY")
@@ -959,9 +969,11 @@ def display_results(
         f"({final_grade_degrees:+.2f}°)"
     )
 
+    print(f"Fitness grade             : {fitness_grade_percent:.2f}%")
+
     print(
         f"Final fitness             : "
-        f"{get_fitness(final_grade_percent)}"
+        f"{get_fitness(fitness_grade_percent)}"
     )
 
     print("=" * 80)
@@ -980,6 +992,10 @@ def main() -> None:
     print()
 
     coordinates = get_coordinates_from_user()
+
+    if any(a == b for a, b in zip(coordinates, coordinates[1:])):
+        print("Consecutive points must differ. Grade is undefined at zero distance.")
+        return
 
     if not coordinates:
         print("No points entered.")
@@ -1009,6 +1025,12 @@ def main() -> None:
         print()
         print("ERROR:")
         print(exc)
+        return
+
+    if len(elevation_points) != len(coordinates) or any(
+        not math.isfinite(p.elevation) for p in elevation_points
+    ):
+        print("ERROR: Geonorge returned incomplete or invalid elevations.")
         return
 
     display_results(
