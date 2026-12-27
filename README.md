@@ -2,7 +2,7 @@
 
 Look up elevation and terrain in Norway, compare slopes between points, find out how difficult a slope is before getting there, or add elevations and distance markers to a GPX track. Both Python tools use the [Geonorge elevation service](https://ws.geonorge.no/hoydedata/v1/).
 
-The grade calculation script (elevation_route.py) can be further enhanced for better accuracy. Use it as a casual general indicator only, not as a precise geological tool. The elevation data itself, however, should be accurate as it is supplied by geonorge and its accuracy depends on the reported source.
+The grade calculation script (elevation_route.py) is a casual general indicator only, not a precise geological tool. The elevation data itself, however, should be accurate as it is supplied by geonorge and its accuracy depends on the reported source.
 
 ## Installation
 
