@@ -26,8 +26,9 @@ One point gives you elevation, terrain and data source. With two or more points,
 
 The difficulty labels use absolute grade, so a steep descent and an equally steep climb get the same label. The labels do not account for footing or trail conditions.
 
-## Output example:
+## Output example
 
+```text
 python elevation_route.py
 ================================================================================
 GEONORGE ELEVATION / ROUTE CALCULATOR
@@ -90,6 +91,7 @@ Total elevation change    : +6.92 m
 Final grade               : +5.95% (+3.41°)
 Final fitness             : Moderate
 ================================================================================
+```
 
 ## Add elevations to a GPX track
 
