@@ -1,6 +1,6 @@
 # Geonorge Elevation
 
-Look up elevation and terrain in Norway, compare slopes between points, or add elevations and distance markers to a GPX track. Both Python tools use the [Geonorge elevation service](https://ws.geonorge.no/hoydedata/v1/).
+Look up elevation and terrain in Norway, compare slopes between points, find out how difficult a slope is before getting there, or add elevations and distance markers to a GPX track. Both Python tools use the [Geonorge elevation service](https://ws.geonorge.no/hoydedata/v1/).
 
 ## Installation
 
@@ -60,3 +60,7 @@ GitHub Actions runs the tests on Windows and Linux. The tests use synthetic poin
 ## AI disclosure
 
 The Python scripts, tests and GitHub Actions workflow were generated with OpenAI ChatGPT.
+
+## License
+
+This project is released under the [MIT License](LICENSE).
