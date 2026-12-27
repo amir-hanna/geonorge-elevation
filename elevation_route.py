@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 from dataclasses import dataclass
 from typing import Any
 
@@ -791,6 +792,54 @@ def format_signed(
     return f"{value:+.{decimals}f}"
 
 
+def source_details(source: str) -> tuple[str, str]:
+    """Read Geonorge's description without sending coordinates.
+
+    The API supplies Norwegian prose, not a numeric accuracy field.
+    Only interpret explicit, recognised phrases. Never infer vertical
+    error from the model name or the horizontal grid spacing.
+    """
+    unknown = ("", "")
+    if source not in {"dtm1", "dom1", "hoydekurver", "dybdekurver", "innsjohoyde"}:
+        return unknown
+
+    base = API_BASE_URL.rsplit("/", 1)[0]
+    try:
+        response = requests.get(f"{base}/datakilder/{source}", timeout=5)
+        response.raise_for_status()
+        data = response.json()
+    except (requests.RequestException, ValueError):
+        return unknown
+    if not isinstance(data, dict) or data.get("datakilde") != source:
+        return unknown
+
+    description = data.get("beskrivelse")
+    if not isinstance(description, str):
+        return unknown
+    text = " ".join(description.casefold().split())
+    if source == "dtm1" and "vanligvis gi mest nøyaktige høyder for landområdene" in text:
+        return "Usually the most accurate source for land elevations", ""
+    if source == "dom1" and "høyden for objekter" in text:
+        return "Surface elevation, including buildings and bridges", ""
+    if source == "innsjohoyde" and "høyeste regulerte vannstand" in text:
+        return "Highest regulated water level for regulated lakes", ""
+    if source in {"hoydekurver", "dybdekurver"} and "interpolasjon av" in text:
+        label = "Interpolated elevation" if source == "hoydekurver" else "Interpolated depth"
+        match = re.search(
+            r"i de fleste tilfeller vil (?:høydene|dybdene) ha en feilmargin på "
+            r"(\d+(?:[.,]\d+)?)\s*[-–]\s*(\d+(?:[.,]\d+)?)\s*m\b",
+            text,
+        )
+        margin = ""
+        if match:
+            low, high = (v.replace(",", ".") for v in match.groups())
+            margin = f"{low}–{high} m in most cases"
+            if "noen titalls meter feilmargin på enkelte steder" in text:
+                margin += ", potentially several tens of metres in some places"
+        return label, margin
+    return unknown
+
+
 def display_results(
     coordinates: list[Coordinate],
     elevation_points: list[ElevationPoint],
@@ -806,6 +855,7 @@ def display_results(
     # Individual points
     # ------------------------------------------------------------------------
 
+    details = {}
     for index, (coordinate, elevation) in enumerate(
         zip(coordinates, elevation_points),
         start=1,
@@ -831,10 +881,16 @@ def display_results(
             f"{elevation.terrain}"
         )
 
-        print(
-            f"Source      : "
-            f"{elevation.source}"
-        )
+        source = elevation.source.strip().lower()
+        if source not in details:
+            details[source] = source_details(source)
+        label, margin = details[source]
+        suffix = f" ({label})" if label else ""
+        print(f"Source      : {source}{suffix}")
+        if margin:
+            print(f"Error margin: {margin}")
+        if source == "dybdekurver":
+            print("Depth data must not be used for navigation.")
 
     # One point means there is no route to calculate.
     if len(coordinates) < 2:
