@@ -2,6 +2,8 @@
 
 Look up elevation and terrain in Norway, compare slopes between points, find out how difficult a slope is before getting there, or add elevations and distance markers to a GPX track. Both Python tools use the [Geonorge elevation service](https://ws.geonorge.no/hoydedata/v1/).
 
+The grade calculation script (elevation_route.py) can be further enhanced for better accuracy. Use it as a casual general indicator only, not as a precise geological tool. The elevation data itself, however, should be accurate as it is supplied by geonorge and its accuracy depends on the reported source.
+
 ## Installation
 
 Use Python 3.11 or newer. Extract the ZIP, keep both scripts in the same folder and open a terminal there. Install the two dependencies with the Python interpreter you plan to use.
@@ -23,6 +25,71 @@ Enter one point per line in decimal degrees, **latitude first**, separated from 
 One point gives you elevation, terrain and data source. With two or more points, the calculator also reports horizontal and 3D distances, elevation changes and grades. It connects consecutive points directly. Include bends and changes in slope for a better estimate.
 
 The difficulty labels use absolute grade, so a steep descent and an equally steep climb get the same label. The labels do not account for footing or trail conditions.
+
+## Output example:
+
+python elevation_route.py
+================================================================================
+GEONORGE ELEVATION / ROUTE CALCULATOR
+================================================================================
+
+Enter coordinates as:
+  latitude, longitude
+
+Example:
+  62.904684583447, 8.208578824997
+
+Press Enter on an empty line when finished.
+
+Enter first point (or Enter for result): 60.38393445636837, 5.358989514622318
+Added point 1: 60.38393445636837, 5.358989514622318
+Enter another point (or Enter for result): 60.38368391122715, 5.361043229093027
+Added point 2: 60.38368391122715, 5.361043229093027
+Enter another point (or Enter for result):
+
+Requesting elevation data from Geonorge...
+
+================================================================================
+ELEVATION RESULTS
+================================================================================
+
+POINT 1
+----------------------------------------
+Coordinates : 60.38393446, 5.35898951
+Elevation   : 61.52 m
+Terrain     : None
+Source      : dtm1
+
+POINT 2
+----------------------------------------
+Coordinates : 60.38368391, 5.36104323
+Elevation   : 68.44 m
+Terrain     : Tettbebyggelse
+Source      : dtm1
+
+================================================================================
+ROUTE SEGMENTS
+================================================================================
+
+POINT 1 -> POINT 2
+----------------------------------------
+Elevation change       : +6.92 m
+Horizontal distance    : 116.2 m
+3D distance            : 116.4 m
+Cumulative 3D distance : 116.4 m
+Grade                  : +5.95% (+3.41°)
+Cumulative grade       : +5.95% (+3.41°)
+Fitness                : Moderate
+
+================================================================================
+FINAL ROUTE SUMMARY
+================================================================================
+Total horizontal distance : 116.2 m
+Total 3D distance         : 116.4 m
+Total elevation change    : +6.92 m
+Final grade               : +5.95% (+3.41°)
+Final fitness             : Moderate
+================================================================================
 
 ## Add elevations to a GPX track
 
