@@ -22,7 +22,7 @@ from __future__ import annotations
 import json
 import math
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 import requests
@@ -69,6 +69,8 @@ class Coordinate:
 
     latitude: float
     longitude: float
+    masked_latitude: str = field(default="**.********", compare=False)
+    masked_longitude: str = field(default="**.********", compare=False)
 
 
 @dataclass
@@ -123,6 +125,13 @@ class Segment:
 # INPUT
 # ============================================================================
 
+def mask_coordinate(value: str) -> str:
+    """Keep up to two fractional digits from the validated input, including zeros."""
+    mantissa = value.lower().partition("e")[0]
+    fraction = mantissa.partition(".")[2].replace("_", "")
+    return "**." + fraction[-2:].rjust(8, "*")
+
+
 def parse_coordinate(value: str) -> Coordinate:
     """
     Parse latitude and longitude separated by a comma or whitespace.
@@ -161,6 +170,8 @@ def parse_coordinate(value: str) -> Coordinate:
     return Coordinate(
         latitude=latitude,
         longitude=longitude,
+        masked_latitude=mask_coordinate(parts[0]),
+        masked_longitude=mask_coordinate(parts[1]),
     )
 
 
@@ -210,8 +221,8 @@ def get_coordinates_from_user() -> list[Coordinate]:
 
             print(
                 f"Added point {len(points)}: "
-                f"{coordinate.latitude}, "
-                f"{coordinate.longitude}"
+                f"{coordinate.masked_latitude}, "
+                f"{coordinate.masked_longitude}"
             )
 
         except ValueError as exc:
@@ -867,8 +878,8 @@ def display_results(
 
         print(
             f"Coordinates : "
-            f"{coordinate.latitude:.8f}, "
-            f"{coordinate.longitude:.8f}"
+            f"{coordinate.masked_latitude}, "
+            f"{coordinate.masked_longitude}"
         )
 
         print(
@@ -1066,21 +1077,20 @@ def main() -> None:
             coordinates
         )
 
-    except requests.RequestException as exc:
+    except requests.RequestException:
 
         print()
         print(
             "ERROR: Could not connect to the "
             "Geonorge API."
         )
-        print(exc)
         return
 
-    except (RuntimeError, ValueError) as exc:
+    except (RuntimeError, ValueError):
 
         print()
-        print("ERROR:")
-        print(exc)
+        # Raw errors may include request URLs or returned coordinates.
+        print("ERROR: Could not retrieve valid elevation data from Geonorge.")
         return
 
     if len(elevation_points) != len(coordinates) or any(
